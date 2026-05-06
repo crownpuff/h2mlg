@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLG Halo 2 Series Picker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080c10;
+      --surface:  #0d1520;
+      --surface2: #111e2e;
+      --border:   #1e3a52;
+      --accent:   #00b4ff;
+      --muted:    #4a6a80;
+      --text:     #c8dff0;
+      --slayer:   #ff4444;
+      --obj:      #00ccff;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse at 15% 0%, #001a3328 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 100%, #001a2a22 0%, transparent 55%);
+      padding: 3rem 3.5rem 5rem;
+    }
+
+    /* ── Header ── */
+    .top-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      margin-bottom: 2rem;
+    }
+
+    .mlg-tag {
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(42px, 6vw, 72px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-shadow: 0 0 50px #00b4ff33;
+      text-align: center;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .bottom-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #1e3a52, transparent);
+      margin-top: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Series picker ── */
+    .series-picker {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .series-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 18px 36px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .series-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .series-btn.selected {
+      border-color: var(--accent);
+      color: #fff;
+      background: var(--surface2);
+      box-shadow: 0 0 24px #00b4ff1a, inset 0 0 24px #00b4ff0d;
+    }
+
+    .series-sub {
+      display: block;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .series-btn.selected .series-sub { color: var(--accent); }
+
+    /* ── Generate button ── */
+    .generate-wrap {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .generate-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 20px 64px;
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .generate-btn:hover {
+      background: #00b4ff14;
+      color: #fff;
+      box-shadow: 0 0 36px #00b4ff33;
+    }
+    .generate-btn:active { transform: scale(0.98); }
+    .generate-btn:disabled { opacity: 0.3; cursor: default; }
+
+    /* ── Output ── */
+    #seriesOutput { display: none; }
+
+    .series-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .series-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .series-title span { color: var(--accent); }
+
+    .regen-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      padding: 10px 24px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .regen-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Game cards ── */
+    .games-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .game-card {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: stretch;
+      background: var(--surface);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+      width: 560px;
+      height: 110px;
+    }
+
+    .game-card.slayer { border-left: 4px solid var(--slayer); }
+    .game-card.obj    { border-left: 4px solid var(--obj); }
+
+    .game-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 70px;
+      flex-shrink: 0;
+    }
+    .game-card.slayer .game-num { color: var(--slayer); }
+    .game-card.obj    .game-num { color: var(--obj); }
+
+    .game-info {
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .game-map {
+      font-family: 'Orbitron', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+
+    .game-mode {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .mode-slayer { color: var(--slayer); }
+    .mode-obj    { color: var(--obj); }
+
+    .map-img {
+      width: 220px;
+      height: 110px;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+      filter: brightness(0.8) saturate(0.85);
+      transition: filter 0.2s;
+      border-left: 1px solid var(--border);
+    }
+    .game-card:hover .map-img { filter: brightness(1) saturate(1.05); }
+
+    .map-fallback {
+      width: 220px;
+      height: 110px;
+      flex-shrink: 0;
+      background: var(--surface2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-align: center;
+      padding: 1rem;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      gap: 2.5rem;
+      justify-content: center;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+    .legend-dot.slayer { background: var(--slayer); }
+    .legend-dot.obj    { background: var(--obj); }
+
+    .footer-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin-top: 4rem;
+    }
+
+    .copy-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      padding: 10px 24px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0d1a2a;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      padding: 12px 28px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-rule"></div>
+  <div class="mlg-tag">MLG Variant &nbsp;·&nbsp; Halo 2</div>
+  <h1>Series <span>Picker</span></h1>
+  <div class="bottom-rule"></div>
+
+  <div class="section-label">Select Series Format</div>
+
+  <div class="series-picker">
+    <button class="series-btn" data-total="3" onclick="selectSeries(this)">
+      Best of 3
+      <span class="series-sub">First to 2</span>
+    </button>
+    <button class="series-btn" data-total="5" onclick="selectSeries(this)">
+      Best of 5
+      <span class="series-sub">First to 3</span>
+    </button>
+    <button class="series-btn" data-total="7" onclick="selectSeries(this)">
+      Best of 7
+      <span class="series-sub">First to 4</span>
+    </button>
+    <button class="series-btn" data-total="11" onclick="selectSeries(this)">
+      Best of 11
+      <span class="series-sub">First to 6</span>
+    </button>
+  </div>
+
+  <div class="generate-wrap">
+    <button class="generate-btn" id="generateBtn" onclick="generateSeries()" disabled>
+      &#9654;&nbsp;&nbsp;Generate Series
+    </button>
+  </div>
+
+  <div id="seriesOutput">
+    <div class="series-header">
+      <div class="series-title" id="seriesTitle">Best of <span>5</span></div>
+      <div style="display:flex;gap:10px;">
+        <button class="copy-btn" id="copyBtn" onclick="copyToDiscord()">&#128203;&nbsp;&nbsp;Copy for Discord</button>
+        <button class="regen-btn" onclick="generateSeries()">&#8635;&nbsp;&nbsp;Regenerate</button>
+      </div>
+    </div>
+    <div class="games-grid" id="gamesGrid"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot slayer"></div> Slayer</div>
+      <div class="legend-item"><div class="legend-dot obj"></div> Objective</div>
+    </div>
+  </div>
+
+  <div class="footer-rule"></div>
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    // Map images — using Wikimedia Commons which allows hotlinking
+    // These are screenshots from the Master Chief Collection / Halo 2 promotional materials
+    const MAP_IMGS = {
+      "Lockout":      "https://halo.wiki.gallery/images/thumb/f/f6/H2_Lockout.jpg/1200px-H2_Lockout.jpg",
+      "Sanctuary":    "https://halo.wiki.gallery/images/thumb/d/d1/H2_Sanctuary_1.jpg/1200px-H2_Sanctuary_1.jpg",
+      "Beaver Creek": "https://halo.wiki.gallery/images/thumb/5/5b/H2_BeaverCreek.png/1200px-H2_BeaverCreek.png",
+      "Midship":      "https://halo.wiki.gallery/images/thumb/4/45/H2_Midship.jpg/1200px-H2_Midship.jpg",
+      "Warlock":      "https://halo.wiki.gallery/images/6/69/H2-MP-Warlock.jpg",
+    };
+
+    const POOL = [
+      { map: "Lockout",       mode: "Slayer",  type: "slayer", group: "Lockout"      },
+      { map: "Lockout",       mode: "Oddball", type: "obj",    group: "Lockout"      },
+      { map: "Sanctuary",     mode: "Slayer",  type: "slayer", group: "Sanctuary"    },
+      { map: "Sanctuary",     mode: "Flag",    type: "obj",    group: "Sanctuary"    },
+      { map: "Beaver Creek",  mode: "Slayer",  type: "slayer", group: "Beaver Creek" },
+      { map: "Midship",       mode: "Slayer",  type: "slayer", group: "Midship"      },
+      { map: "Midship",       mode: "Flag",    type: "obj",    group: "Midship"      },
+      { map: "Midship",       mode: "Oddball", type: "obj",    group: "Midship"      },
+      { map: "Midship",       mode: "Assault", type: "obj",    group: "Midship"      },
+      { map: "Warlock",       mode: "Slayer",  type: "slayer", group: "Warlock"      },
+      { map: "Warlock",       mode: "Flag",    type: "obj",    group: "Warlock"      },
+    ];
+
+    let selectedTotal = null;
+    let currentGames = [];
+
+    function selectSeries(btn) {
+      document.querySelectorAll('.series-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedTotal = parseInt(btn.dataset.total);
+      document.getElementById('generateBtn').disabled = false;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateSeries() {
+      if (!selectedTotal) return;
+
+      const total = selectedTotal;
+      const slayers = shuffle(POOL.filter(g => g.type === 'slayer'));
+      const objs    = shuffle(POOL.filter(g => g.type === 'obj'));
+
+      const games = [];
+      let si = 0, oi = 0, lastMap = null;
+
+      for (let i = 0; i < total; i++) {
+        const isObj = i % 2 === 0;
+        const pool  = isObj ? objs : slayers;
+        let   idx   = isObj ? oi   : si;
+
+        // Find pick that doesn't repeat last map
+        let pick = null;
+        for (let a = 0; a < pool.length; a++) {
+          const candidate = pool[(idx + a) % pool.length];
+          if (candidate.group !== lastMap) {
+            pick = candidate;
+            if (isObj) oi = (idx + a + 1) % pool.length;
+            else       si = (idx + a + 1) % pool.length;
+            break;
+          }
+        }
+
+        // Fallback if all remaining are same map
+        if (!pick) {
+          pick = pool[idx % pool.length];
+          if (isObj) oi = (idx + 1) % pool.length;
+          else       si = (idx + 1) % pool.length;
+        }
+
+        lastMap = pick.group;
+        games.push(pick);
+      }
+
+      renderSeries(games);
+    }
+
+    function renderSeries(games) {
+      currentGames = games;
+      const labels = { 3: '3', 5: '5', 7: '7', 11: '11' };
+      document.getElementById('seriesTitle').innerHTML =
+        `Best of <span>${labels[selectedTotal] || selectedTotal}</span>`;
+
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = '';
+
+      games.forEach((g, i) => {
+        const isObj = g.type === 'obj';
+        const card = document.createElement('div');
+        card.className = `game-card ${isObj ? 'obj' : 'slayer'}`;
+
+        const num = document.createElement('div');
+        num.className = 'game-num';
+        num.textContent = String(i + 1).padStart(2, '0');
+
+        const info = document.createElement('div');
+        info.className = 'game-info';
+        const modeEmoji = {
+          'Slayer': '🔫',
+          'Flag': '🏳️',
+          'Oddball': '💀',
+          'Assault': '💣',
+        }[g.mode] || '';
+        info.innerHTML = `
+          <div class="game-map">${g.map}</div>
+          <div class="game-mode ${isObj ? 'mode-obj' : 'mode-slayer'}">${g.mode} ${modeEmoji}</div>
+        `;
+
+        const imgSrc = MAP_IMGS[g.map];
+        let thumb;
+        if (imgSrc) {
+          thumb = document.createElement('img');
+          thumb.className = 'map-img';
+          thumb.src = imgSrc;
+          thumb.alt = g.map;
+          thumb.onerror = function() {
+            const fb = document.createElement('div');
+            fb.className = 'map-fallback';
+            fb.textContent = g.map.toUpperCase();
+            this.replaceWith(fb);
+          };
+        } else {
+          thumb = document.createElement('div');
+          thumb.className = 'map-fallback';
+          thumb.textContent = g.map.toUpperCase();
+        }
+
+        card.appendChild(num);
+        card.appendChild(info);
+        card.appendChild(thumb);
+        grid.appendChild(card);
+      });
+
+      const out = document.getElementById('seriesOutput');
+      out.style.display = 'block';
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyToDiscord() {
+      if (!currentGames || currentGames.length === 0) return;
+
+      const seriesNames = { 3: 'Best of 3', 5: 'Best of 5', 7: 'Best of 7', 11: 'Best of 11' };
+      const seriesLabel = seriesNames[selectedTotal] || `Best of ${selectedTotal}`;
+
+      const modeEmoji = { 'Slayer': '🔫', 'Flag': '🏳️', 'Oddball': '💀', 'Assault': '💣' };
+      const divider = '━━━━━━━━━━━━━━━━━━━━━━━';
+
+      let lines = [];
+      lines.push(`🎮 **MLG Variant — Halo 2**`);
+      lines.push(`📋 **${seriesLabel} Series**`);
+      lines.push(divider);
+
+      currentGames.forEach((g, i) => {
+        const num = String(i + 1).padStart(2, '0');
+        const emoji = modeEmoji[g.mode] || '';
+        lines.push(`**Game ${num}** — ${g.map} — ${g.mode} ${emoji}`);
+      });
+
+      lines.push(divider);
+      lines.push(`*Generated with MLG Halo 2 Series Picker*`);
+
+      const text = lines.join('\n');
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.classList.add('copied');
+        btn.innerHTML = '✓&nbsp;&nbsp;Copied!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '&#128203;&nbsp;&nbsp;Copy for Discord';
+        }, 2500);
+
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+      });
+    }
+  </script>
+</body>
+</html>
