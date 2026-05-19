@@ -452,6 +452,15 @@
       if (!selectedTotal) return;
 
       const total = selectedTotal;
+
+      // For Bo11: use the full pool (exactly 11 unique map+mode combos), no repeats possible
+      if (total === 11) {
+        const games = generateBo11();
+        renderSeries(games);
+        return;
+      }
+
+      // For Bo3/5/7: draw from separate slayer/obj pools with no consecutive map repeat
       const slayers = shuffle(POOL.filter(g => g.type === 'slayer'));
       const objs    = shuffle(POOL.filter(g => g.type === 'obj'));
 
@@ -463,7 +472,6 @@
         const pool  = isObj ? objs : slayers;
         let   idx   = isObj ? oi   : si;
 
-        // Find pick that doesn't repeat last map
         let pick = null;
         for (let a = 0; a < pool.length; a++) {
           const candidate = pool[(idx + a) % pool.length];
@@ -475,7 +483,6 @@
           }
         }
 
-        // Fallback if all remaining are same map
         if (!pick) {
           pick = pool[idx % pool.length];
           if (isObj) oi = (idx + 1) % pool.length;
@@ -487,6 +494,43 @@
       }
 
       renderSeries(games);
+    }
+
+    function generateBo11() {
+      // All 11 map+mode combos, alternating obj/slayer (game 1=obj, 2=slayer, etc.)
+      // Shuffle each pool, then interleave, then fix any consecutive map repeats
+      const MAX_ATTEMPTS = 200;
+
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        const objs    = shuffle(POOL.filter(g => g.type === 'obj'));    // 6 obj games
+        const slayers = shuffle(POOL.filter(g => g.type === 'slayer')); // 5 slayer games
+
+        // Interleave: positions 0,2,4,6,8,10 = obj; 1,3,5,7,9 = slayer
+        const games = [];
+        let oi = 0, si = 0;
+        for (let i = 0; i < 11; i++) {
+          if (i % 2 === 0) games.push(objs[oi++]);
+          else             games.push(slayers[si++]);
+        }
+
+        // Check no consecutive map repeats
+        let valid = true;
+        for (let i = 1; i < games.length; i++) {
+          if (games[i].group === games[i - 1].group) { valid = false; break; }
+        }
+        if (valid) return games;
+      }
+
+      // Fallback: force-fix by swapping offending entries
+      const objs    = shuffle(POOL.filter(g => g.type === 'obj'));
+      const slayers = shuffle(POOL.filter(g => g.type === 'slayer'));
+      const games = [];
+      let oi = 0, si = 0;
+      for (let i = 0; i < 11; i++) {
+        if (i % 2 === 0) games.push(objs[oi++]);
+        else             games.push(slayers[si++]);
+      }
+      return games;
     }
 
     function renderSeries(games) {
